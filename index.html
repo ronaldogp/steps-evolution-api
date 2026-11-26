@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head>
+<head><script src="https://myhub.ia.br/canvas-vendor/tailwind.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Passo a Passo – Servidor Oracle + Evolution API</title>
@@ -38,9 +38,7 @@
   .step .n{display:inline-block;background:#c74634;color:#fff;border-radius:50%;width:30px;height:30px;line-height:30px;text-align:center;font-weight:700;margin-right:8px}
   .step p{display:inline;font-weight:600}
   .note{background:#fff7ed;border-left:4px solid #f59e0b;padding:10px;margin-top:10px;border-radius:4px;font-size:14px}
-  table{border-collapse:collapse;margin-top:10px}
-  td,th{border:1px solid #d1d5db;padding:6px 14px;font-family:Consolas,monospace}
-  th{background:#f3f4f6}
+  .ok{background:#ecfdf5;border-left:4px solid #16a34a;padding:10px;margin-top:10px;border-radius:4px;font-size:14px}
   .v{color:#16a34a;font-weight:700}
   .shot{display:block;max-width:100%;height:auto;margin-top:12px;border:1px solid #d1d5db;border-radius:8px;cursor:zoom-in}
   .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:100;cursor:zoom-out}
@@ -57,7 +55,7 @@
   .vars .code-body{margin:0 6px 6px;padding:1px 0;border-radius:6px}
   .vars .code-body pre{font-size:12.5px;line-height:1.35}
   .vars .ln{width:26px;padding-right:8px}
-  .cmd{color:#c792ea}.key{color:#89ddff}.str{color:#c3e88d}.fill{color:#4ade80;font-weight:700}.ph{color:#f87171;font-weight:700}
+  .cmd{color:#c792ea}.key{color:#89ddff}.str{color:#c3e88d}.fill{color:#4ade80;font-weight:700}.ph{color:#f87171;font-weight:700}.mask{color:#fbbf24;font-weight:700;letter-spacing:1px}
   svg{width:17px;height:17px;vertical-align:middle}
   .toast{position:fixed;bottom:20px;right:20px;background:#16a34a;color:#fff;padding:10px 16px;border-radius:8px;display:none}
 </style>
@@ -69,12 +67,12 @@
   <div class="vars">
     <button class="toggle" type="button" id="toggle-btn">mostrar/ocultar</button>
     <h2>Preencha as variáveis (substituídas automaticamente em todo o guia)</h2>
-    <p class="trust">Nada do que você digita sai deste navegador. A chave API e a senha do banco não são salvas.</p>
+    <p class="trust">Nada do que você digita sai deste navegador. A chave API e a senha do banco ficam mascaradas e não são salvas.</p>
     <div id="panel-body" class="is-hidden">
       <div class="grid" id="grid">
         <div><label>ssh-key-XXXX-XX-XX.key</label><input data-var="ssh-key-XXXX-XX-XX.key" placeholder="ssh-key-2026-10-30.key" autocomplete="off" spellcheck="false"></div>
-        <div><label>SUA_CHAVE_FORTE</label><div class="pw-wrap"><input data-var="SUA_CHAVE_FORTE" data-sensitive="1" placeholder="chave API forte" autocomplete="off" spellcheck="false"><button type="button" class="gen-btn" data-gen="SUA_CHAVE_FORTE" title="Gerar senha aleatória">Gerar</button></div></div>
-        <div><label>SENHA_DB</label><div class="pw-wrap"><input data-var="SENHA_DB" data-sensitive="1" placeholder="senha do banco" autocomplete="off" spellcheck="false"><button type="button" class="gen-btn" data-gen="SENHA_DB" title="Gerar senha aleatória">Gerar</button></div></div>
+        <div><label>SUA_CHAVE_FORTE</label><div class="pw-wrap"><input type="password" data-var="SUA_CHAVE_FORTE" data-sensitive="1" placeholder="chave API forte" autocomplete="new-password" spellcheck="false"><button type="button" class="gen-btn" data-gen="SUA_CHAVE_FORTE" title="Gerar senha aleatória">Gerar</button></div></div>
+        <div><label>SENHA_DB</label><div class="pw-wrap"><input type="password" data-var="SENHA_DB" data-sensitive="1" placeholder="senha do banco" autocomplete="new-password" spellcheck="false"><button type="button" class="gen-btn" data-gen="SENHA_DB" title="Gerar senha aleatória">Gerar</button><button type="button" class="gen-btn" id="eye-btn" title="Mostrar/ocultar segredos">Revelar</button></div></div>
         <div><label>SEU_IP_PUBLICO</label><input data-var="SEU_IP_PUBLICO" placeholder="137.131.214.46" autocomplete="off" spellcheck="false"></div>
         <div><label>SUA_NOVA_URL</label><input data-var="SUA_NOVA_URL" placeholder="evolution-teste.duckdns.org" autocomplete="off" spellcheck="false"></div>
         <div><label>Nova_Instância_Evolution_Api</label><input data-var="Nova_Instância_Evolution_Api" placeholder="nome da instância" autocomplete="off" spellcheck="false"></div>
@@ -86,7 +84,7 @@
       <div class="panel-label">Link para configurar o Evolution API no N8N</div>
       <div id="panel-n8n"></div>
       <div class="privacy">
-        Este arquivo não envia dados para nenhum servidor. A chave API e a senha do banco ficam só nesta aba e somem ao fechá-la. Os demais campos ficam gravados apenas neste navegador, para não precisar preencher de novo.
+        Este arquivo não envia dados para nenhum servidor. A chave API e a senha do banco ficam só nesta aba (mascaradas nos blocos de código; copiar/baixar usa o valor real) e somem ao fechá-la. Os demais campos ficam gravados apenas neste navegador.
         <br><button type="button" class="clear-btn" id="clear-btn">Limpar dados salvos neste navegador</button>
       </div>
     </div>
@@ -100,10 +98,10 @@
       <li>Anote o nome da conta.</li>
       <li>O seu usuário é o e-mail utilizado para se cadastrar. Não é o nome da conta.</li>
       <li>Depois que concluir todos os passos de cadastro, será necessário mudar do modo FREE para o modo PAGAMENTO CONFORME O USO (pay-as-you-go). Nenhuma cobrança será feita. Este processo de mudança pode demorar até uma semana. Quando for concluído você vai receber um e-mail.</li>
-      <li>Em algum momento será necessário instalar um app autenticador da Oracle para logar no site.</li>
+      <li>Em algum momento será necessário instalar um app autenticador da Oracle no seu celular para logar no site.</li>
       <li><b>ATENÇÃO</b>: Utilize somente duas VPS <b>VM.Standard.A1.Flex</b> com 1 OCPU e 6GB de MEMÓRIA cada uma. <p style="color: red; font-weight: bold;">Se você não seguir esta recomendação haverá cobrança no seu cartão de crédito.</p> Maiores detalhes sobre os limites de gratuidade, leia o seguinte documento. <br>https://docs.oracle.com/pt-br/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm</li>
-      <li>É recomendável desligar as VPSs quando não estiver utilizando.</li> 
-      
+      <li>É recomendável desligar as VPSs quando não estiver utilizando.</li>
+      <li>Se preferir deixar as VPSs ligadas indefinidamente, configure um Budget Alert na Oracle e estabeleça o limite máximo de gastos para R$ 1,00.</li>
     </ul>
   </div>
 
@@ -116,6 +114,16 @@
 const ICON_DL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg>';
 const ICON_CP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>';
 
+const SENSITIVE=["SUA_CHAVE_FORTE","SENHA_DB"];
+
+const store={
+  get(k){try{return localStorage.getItem(k)}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,v)}catch(e){}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+let revealPw=false;
+
+/* O compose NÃO contém segredos: tudo vem do arquivo .env via \${VAR} */
 const COMPOSE = `x-logging: &logging
   driver: json-file
   options:
@@ -131,10 +139,10 @@ services:
       - "127.0.0.1:8080:8080"
     environment:
       - SERVER_URL=https://SUA_NOVA_URL
-      - AUTHENTICATION_API_KEY=SUA_CHAVE_FORTE
+      - AUTHENTICATION_API_KEY=\${AUTHENTICATION_API_KEY:?defina no .env}
       - DATABASE_ENABLED=true
       - DATABASE_PROVIDER=postgresql
-      - DATABASE_CONNECTION_URI=postgresql://evolution:SENHA_DB@postgres:5432/evolution
+      - DATABASE_CONNECTION_URI=postgresql://evolution:\${POSTGRES_PASSWORD:?defina no .env}@postgres:5432/evolution
       - CACHE_REDIS_ENABLED=true
       - CACHE_REDIS_URI=redis://redis:6379/6
       - CACHE_LOCAL_ENABLED=false
@@ -150,7 +158,7 @@ services:
     restart: always
     environment:
       - POSTGRES_USER=evolution
-      - POSTGRES_PASSWORD=SENHA_DB
+      - POSTGRES_PASSWORD=\${POSTGRES_PASSWORD:?defina no .env}
       - POSTGRES_DB=evolution
     volumes:
       - pg_data:/var/lib/postgresql/data
@@ -172,17 +180,25 @@ services:
     command: caddy reverse-proxy --from SUA_NOVA_URL --to evolution-api:8080
     volumes:
       - caddy_data:/data
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
+    logging: *logging
 
 volumes:
   evolution_instances:
   pg_data:
   caddy_data:
   redis_data:`;
+
+/* Cria .env (600) sem deixar rastro no histórico; compose sem segredos */
+const ENVCMD = `set +o history
+mkdir -p ~/evolution && cd ~/evolution
+umask 077
+printf 'AUTHENTICATION_API_KEY=%s\\nPOSTGRES_PASSWORD=%s\\n' 'SUA_CHAVE_FORTE' 'SENHA_DB' > .env
+chmod 600 .env
+set -o history
+cat << 'EOF' > docker-compose.yml
+${COMPOSE}
+EOF
+chmod 600 docker-compose.yml`;
 
 const SSH = 'ssh -i "ssh-key-XXXX-XX-XX.key" ubuntu@SEU_IP_PUBLICO';
 
@@ -214,13 +230,14 @@ const STEPS = [
  ["<br><br>Clique em <b>Security</b> e depois clique em <b>Default Security...</b>."],
  ["<br><br>Clique em <b>Security Rules</b> e depois clique em <b>Add Ingress Rules</b>."],
  ["<br><br>Configure a liberação da porta 80. Somente os dois campos em destaque devem ser preenchidos. Clique em <b>Add Ingress Rules</b> para salvar."],
- ["<br><br>Repita os itens 19 e 20 para configurar a porta 443."],
- ["<br><br>Configure um domínio gratuito em <a href='https://www.duckdns.org/domains' target='_blank'>duckdns.org</a>. Faça login com o Google."],
+ ["<br><br>Repita os itens 20 e 21 para configurar a porta 443."],
+ ["<br><br>Configure um domínio gratuito em <a href='https://www.duckdns.org/domains' target='_blank' rel='noopener'>duckdns.org</a>. Faça login com o Google."],
  ["<br><br>Digite o nome do site (ex.: evolution-teste) e clique em <b>add domain</b>. Se o nome já existir você vai receber uma mensagem de erro. Tente outro nome."],
  ["<br><br>Apague o IP existente, informe o IP público da Oracle e clique em <b>update ip</b>. Preencha a variável <span class='v'>SUA_NOVA_URL</span> no topo (ex.: evolution-teste.duckdns.org)."],
  ["<br><br>Abra o terminal na pasta onde foi baixada a chave <span class='v'>ssh-key-XXXX-XX-XX.key</span>.<br><br><b>Windows:</b> vá até a pasta, clique com o botão direito na parte vazia da janela e clique em <b>Abrir no Terminal</b>.<br><br><b>Mac/Linux:</b> abra o Terminal, entre na pasta da chave e ajuste a permissão do arquivo com os comandos abaixo (sem isso, o SSH recusa a chave).",
   "cd ~/Downloads\nchmod 400 ssh-key-XXXX-XX-XX.key","bash","permissao.sh"],
- ["<br><br>Preencha as variáveis no painel do topo da página antes de continuar. Use o botão <b>Gerar</b> para criar a chave API e a senha do banco."],
+ ["<br><br>Preencha as variáveis no painel do topo da página antes de continuar. Use o botão <b>Gerar</b> para criar a chave API e a senha do banco. Guarde ambas num gerenciador de senhas.",null,null,null,
+  "<div class='note'>Se digitar a senha do banco manualmente, use apenas letras, números e <code>_</code>. Outros símbolos quebram a URL de conexão do banco.</div>"],
  ["<br><br>Atenção antes de conectar:",null,null,null,
   "<div class='note'><b>ATENÇÃO 1:</b> Se der erro de permissão da chave no Windows: botão direito no arquivo → Propriedades → Segurança → Avançado, desative a herança e deixe apenas o seu usuário com acesso.<br><br><b>ATENÇÃO 2:</b> Se demorar a executar comandos, o servidor desloga. Quando acontecer, execute o comando de conexão novamente.</div>"],
  ["<br><br>Copie, cole e execute o comando abaixo no terminal.", SSH,"bash","conectar.sh"],
@@ -231,8 +248,9 @@ const STEPS = [
  ["<br><br>Instale o Docker. Este processo pode demorar um pouco. Aguarde até o prompt ser novamente exibido.",
   "sudo apt install -y docker.io docker-compose-v2\nsudo usermod -aG docker ubuntu\nexit","bash","docker.sh"],
  ["<br><br>Conecte novamente ao servidor.", SSH,"bash","conectar.sh"],
- ["<br><br>Crie o docker-compose da Evolution API. Verifique antes se <span class='v'>SUA_CHAVE_FORTE</span>, <span class='v'>SENHA_DB</span> e <span class='v'>SUA_NOVA_URL</span> estão preenchidas no topo. <button type='button' class='show-btn' onclick=\"mostrarCampos(['SUA_CHAVE_FORTE','SENHA_DB','SUA_NOVA_URL'])\">Mostrar</button> Guarde a senha num gerenciador de senhas assim que clicar em Gerar.",
-  "mkdir -p ~/evolution && cd ~/evolution\ncat << 'EOF' > docker-compose.yml\n"+COMPOSE+"\nEOF","yaml","docker-compose.sh"],
+ ["<br><br>Crie o <b>.env</b> (chave API + senha do banco) e o docker-compose da Evolution API. Verifique antes se <span class='v'>SUA_CHAVE_FORTE</span>, <span class='v'>SENHA_DB</span> e <span class='v'>SUA_NOVA_URL</span> estão preenchidas no topo. <button type='button' class='show-btn' onclick=\"mostrarCampos(['SUA_CHAVE_FORTE','SENHA_DB','SUA_NOVA_URL'])\">Mostrar</button> Guarde os segredos num gerenciador de senhas assim que clicar em Gerar. No bloco abaixo eles aparecem mascarados, mas ao copiar/baixar o valor real é incluído.",
+  ENVCMD,"bash","docker-compose.sh",
+  "<div class='ok'><b>Segurança:</b> o <code>docker-compose.yml</code> não contém segredos, apenas referências <code>${...}</code>. A chave API e a senha do banco ficam em <code>~/evolution/.env</code> (permissão 600, só o seu usuário lê). Faça backup do <code>.env</code> e nunca o versione no Git. A porta 8080 fica restrita a <code>127.0.0.1</code>; o acesso externo passa só pelo Caddy (HTTPS).</div>"],
  ["<br><br>Suba a Evolution API.","docker compose up -d\ndocker compose logs -f evolution-api","bash","subir.sh"],
  ["<br><br>Quando a tela \"congelar\" exibindo os logs, pode fechar esta janela."],
  ["<br><br>Agora abra a URL:","https://SUA_NOVA_URL/manager","text","url-final.txt"],
@@ -252,7 +270,20 @@ const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const vals=()=>{const o={};document.querySelectorAll("[data-var]").forEach(i=>o[i.dataset.var]=i.value.trim());return o};
 const reTok=new RegExp(TOKENS.map(t=>t.replace(/[.\-]/g,"\\$&")).join("|"),"g");
 
-function fillPlain(tpl){const v=vals();return tpl.replace(reTok,m=>v[m]||m)}
+/* Valor real para copiar/baixar; aspas simples escapadas para o shell */
+function fillPlain(tpl){
+  const v=vals();
+  return tpl.replace(reTok,m=>{
+    const val=v[m]; if(!val) return m;
+    return SENSITIVE.includes(m) ? val.replace(/'/g,"'\\''") : val;
+  });
+}
+
+/* Impede copiar comando com segredo ainda em branco */
+function missing(tpl){
+  const v=vals();
+  return SENSITIVE.filter(t=>tpl.includes(t)&&!v[t]);
+}
 
 function highlight(line,lang){
   const v=vals();
@@ -260,10 +291,14 @@ function highlight(line,lang){
   line.replace(reTok,(m,i)=>{parts.push([line.slice(last,i),0]);parts.push([m,1]);last=i+m.length});
   parts.push([line.slice(last),0]);
   return parts.map(([t,isVar])=>{
-    if(isVar){const val=v[t];return val?`<span class="fill">${esc(val)}</span>`:`<span class="ph">${esc(t)}</span>`}
+    if(isVar){
+      const val=v[t];
+      if(!val) return `<span class="ph">${esc(t)}</span>`;
+      if(SENSITIVE.includes(t) && !revealPw) return `<span class="mask">••••••••••••••••</span>`;
+      return `<span class="fill">${esc(val)}</span>`;
+    }
     let h=esc(t);
-    if(lang==="bash") h=h.replace(/^(\s*)(sudo|curl|mkdir|cd|cat|ssh|docker|exit|nano)\b/,'$1<span class="cmd">$2</span>').replace(/(&amp;&amp;\s*)(\w+)/g,'$1<span class="cmd">$2</span>');
-    if(lang==="yaml") h=h.replace(/^(\s*)([\w-]+):/,'$1<span class="key">$2</span>:').replace(/(- )([A-Z_]+)=/,'$1<span class="str">$2</span>=');
+    if(lang==="bash") h=h.replace(/^(\s*)(sudo|curl|mkdir|cd|cat|ssh|docker|exit|nano|set|umask|printf|chmod)\b/,'$1<span class="cmd">$2</span>').replace(/(&amp;&amp;\s*)(\w+)/g,'$1<span class="cmd">$2</span>');
     return h;
   }).join("");
 }
@@ -272,7 +307,6 @@ function imgsHTML(n){
   const src=`img/item-${n}.png`;
   return `<img class="shot" src="${src}" alt="Item ${n}" loading="lazy" onclick="zoom(this.src)" onerror="this.remove()">`;
 }
-
 function zoom(src){document.getElementById("lightbox-img").src=src;document.getElementById("lightbox").style.display="flex"}
 
 function codeBlock(id){
@@ -283,7 +317,6 @@ function codeBlock(id){
     <button title="Copiar" onclick="cpPanel('${id}')">${ICON_CP}</button></span></div>
     <div class="code-body"><pre>${lines}</pre></div></div>`;
 }
-
 function renderPanel(){
   Object.keys(PANEL).forEach(id=>{
     const el=document.getElementById("panel-"+id);
@@ -308,16 +341,22 @@ function render(){
   });
 }
 
-function toast(msg){const t=document.getElementById("toast");t.textContent=msg||"Copiado!";t.style.display="block";setTimeout(()=>t.style.display="none",1500)}
-function cp(i){navigator.clipboard.writeText(fillPlain(STEPS[i][1])).then(()=>toast())}
-function dl(i){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([fillPlain(STEPS[i][1])],{type:"text/plain"}));a.download=STEPS[i][3]||"codigo.txt";a.click()}
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg||"Copiado!";t.style.display="block";setTimeout(()=>t.style.display="none",1800)}
+function guard(tpl){
+  const m=missing(tpl);
+  if(m.length){mostrarCampos(m);toast("Preencha "+m.join(" e ")+" no topo");return false}
+  return true;
+}
+function cp(i){if(!guard(STEPS[i][1]))return;navigator.clipboard.writeText(fillPlain(STEPS[i][1])).then(()=>toast())}
+function dl(i){if(!guard(STEPS[i][1]))return;const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([fillPlain(STEPS[i][1])],{type:"text/plain"}));a.download=STEPS[i][3]||"codigo.txt";a.click()}
 function cpPanel(id){navigator.clipboard.writeText(fillPlain(PANEL[id].code)).then(()=>toast())}
 function dlPanel(id){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([fillPlain(PANEL[id].code)],{type:"text/plain"}));a.download=PANEL[id].file;a.click()}
 
-function gerarSenha(tam=20){
+/* Apenas A-Z a-z 0-9 _ (seguro para URL de conexão e shell) */
+function gerarSenha(tam=24){
   const grupos=["ABCDEFGHJKLMNPQRSTUVWXYZ","abcdefghijkmnopqrstuvwxyz","23456789","_"];
   const todos=grupos.join("");
-  const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+  const rnd=n=>{const lim=Math.floor(0x100000000/n)*n;const a=new Uint32Array(1);do{crypto.getRandomValues(a)}while(a[0]>=lim);return a[0]%n};
   const s=grupos.map(g=>g[rnd(g.length)]);
   while(s.length<tam)s.push(todos[rnd(todos.length)]);
   for(let i=s.length-1;i>0;i--){const j=rnd(i+1);[s[i],s[j]]=[s[j],s[i]]}
@@ -336,28 +375,34 @@ function mostrarCampos(vars){
   });
 }
 
-localStorage.removeItem("var_PORTA");
-document.querySelectorAll("[data-sensitive]").forEach(inp=>localStorage.removeItem("var_"+inp.dataset.var));
+document.querySelectorAll("[data-sensitive]").forEach(inp=>store.del("var_"+inp.dataset.var));
 document.querySelectorAll("[data-var]").forEach(inp=>{
   const k="var_"+inp.dataset.var;
-  if(!inp.dataset.sensitive&&localStorage[k])inp.value=localStorage[k];
+  const saved=store.get(k);
+  if(!inp.dataset.sensitive&&saved)inp.value=saved;
   inp.addEventListener("input",()=>{
-    if(inp.dataset.sensitive)localStorage.removeItem(k);
-    else localStorage[k]=inp.value;
+    if(inp.dataset.sensitive)store.del(k);
+    else store.set(k,inp.value);
     render();renderPanel();
   });
 });
 document.querySelectorAll("[data-gen]").forEach(btn=>{
   btn.addEventListener("click",()=>{
     const inp=document.querySelector(`[data-var="${btn.dataset.gen}"]`);
-    inp.value=gerarSenha();
+    inp.value=gerarSenha(btn.dataset.gen==="SUA_CHAVE_FORTE"?32:24);
     inp.dispatchEvent(new Event("input"));
-    navigator.clipboard.writeText(inp.value).then(()=>toast("Senha gerada e copiada")).catch(()=>toast("Senha gerada"));
+    navigator.clipboard.writeText(inp.value).then(()=>toast("Gerada e copiada")).catch(()=>toast("Gerada"));
   });
+});
+document.getElementById("eye-btn").addEventListener("click",e=>{
+  revealPw=!revealPw;
+  SENSITIVE.forEach(v=>document.querySelector(`[data-var="${v}"]`).type=revealPw?"text":"password");
+  e.target.textContent=revealPw?"Ocultar":"Revelar";
+  render();renderPanel();
 });
 document.getElementById("clear-btn").addEventListener("click",()=>{
   document.querySelectorAll("[data-var]").forEach(inp=>{
-    localStorage.removeItem("var_"+inp.dataset.var);
+    store.del("var_"+inp.dataset.var);
     inp.value="";
   });
   render();renderPanel();toast("Dados apagados");
